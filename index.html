@@ -357,7 +357,7 @@ label{display:block;font-weight:650;margin-bottom:.25rem}input,textarea,select{w
   @keyframes point-at-copy{50%{transform:translateX(.32rem)}}
 }
 </style>
-</head>
+<script src="phonon-lector.js?v=1"></script></head>
 <body>
 <a class="skip" href="#principal">Saltar al contenido</a>
 <header class="bar">
@@ -715,7 +715,7 @@ function refresh() {
   for (const id of Object.keys(resources)) {
     const text = promptText(id);
     byId('prompt-' + id).textContent = text || 'Indica tu curso y tu asignatura para ver el prompt.';
-    byId('panel-' + id).querySelector('[data-prompt-read]').disabled = !voices.length || !text;
+    byId('panel-' + id).querySelector('[data-prompt-read]').disabled = !text;
   }
 }
 
@@ -827,34 +827,28 @@ async function copyPrompt(button) {
   }
 }
 
-function preferredVoice() {
-  const ua = navigator.userAgent;
-  const chrome = /(?:Chrome|CriOS)\//.test(ua) && !/(?:Edg|OPR)\//.test(ua);
-  const safari = /Safari\//.test(ua) && !/(?:Chrome|CriOS|FxiOS|EdgiOS)\//.test(ua);
-  const preferred = chrome ? /google/i : safari ? /m[oó]nica/i : null;
-  return (preferred && voices.find(voice => preferred.test(voice.name)))
-    || voices.find(voice => voice.default)
-    || voices[0];
-}
-
+const phonon = createPhononReader({report:()=>{}});
+let phononJob;
+let chosenVoice;
 function loadVoices() {
   const select = byId('voice');
-  const previous = select.value;
-  voices = (speech?.getVoices() || []).filter(voice => /^es[-_]es$/i.test(voice.lang));
-  const preferred = preferredVoice();
-  select.replaceChildren(new Option(preferred ? 'Predeterminada · ' + preferred.name : 'Sin voces de español de España', ''));
-  voices.filter(voice => voice !== preferred).forEach(voice => select.add(new Option(voice.name, voice.voiceURI)));
-  if (voices.some(voice => voice !== preferred && voice.voiceURI === previous)) select.value = previous;
-  select.disabled = !preferred;
-  byId('rate').disabled = !preferred;
-  byId('voice-info').textContent = preferred ? '' : speech
-    ? 'El navegador todavía no ofrece una voz de español de España.'
-    : 'Este navegador no ofrece lectura en voz alta.';
-  document.querySelectorAll('[data-read]').forEach(button => { button.disabled = !preferred; });
+  voices = (speech?.getVoices() || []).filter(v => /^es[-_]es$/i.test(v.lang) && !/m[eé]xico/i.test(v.name));
+  const google = voices.find(v => /google/i.test(v.name));
+  const option = new Option(googleChromeLabel, 'google');
+  option.disabled = !google;
+  select.replaceChildren(option, phononOptions(), new Option('Voz del dispositivo','device'),
+    ...voices.filter(v => v !== google).map(v => new Option(v.name,v.voiceURI)));
+  const chrome = /(?:Chrome|CriOS)\//.test(navigator.userAgent) && !/(?:Edg|OPR|SamsungBrowser)/.test(navigator.userAgent);
+  select.value = [...select.options].some(v => v.value === chosenVoice && !v.disabled)
+    ? chosenVoice : chrome && google ? 'google' : 'phonon:Noa';
   refresh();
 }
+byId('voice').addEventListener('change', () => { chosenVoice = byId('voice').value; stopReading(); });
+setTimeout(() => { if (byId('voice').value.startsWith('phonon:')) void phonon.preload().catch(()=>{}); }, 500);
 
 function stopReading() {
+  phononJob?.abort();
+  phononJob = null;
   utterance = undefined;
   speech?.cancel();
   byId('stop').disabled = true;
@@ -862,23 +856,37 @@ function stopReading() {
 }
 
 function read(button) {
-  if (!voices.length) return;
-  const voice = voices.find(option => option.voiceURI === byId('voice').value) || preferredVoice();
+  const selected = byId('voice').value;
+  const voice = selected === 'google' ? voices.find(v => /google/i.test(v.name))
+    : voices.find(v => v.voiceURI === selected) || voices.find(v => v.localService);
   stopReading();
   const region = byId(button.dataset.read);
   const text = region.dataset.narration || (region.closest('details:not([open])') ? region.textContent : region.innerText);
   const narration = region.id === 'original-source-text' ? text.replace(/^\s*4\.2\.\s*/, '') : text;
-  const active = new SpeechSynthesisUtterance(narration);
-  active.lang = 'es-ES';
-  active.voice = voice;
-  active.rate = Number(byId('rate').value);
-  utterance = active;
   const inlineStop = document.createElement('button');
   inlineStop.type = 'button';
   inlineStop.dataset.stopInline = '';
   inlineStop.textContent = 'Detener';
   if (button.id !== 'listen') button.after(inlineStop);
   byId('stop').disabled = false;
+  if (selected.startsWith('phonon:')) {
+    const job = new AbortController();
+    phononJob = job;
+    void phonon.play(narration, selected.slice(7), Number(byId('rate').value) || 1, job.signal)
+      .then(() => { if (phononJob === job) stopReading(); })
+      .catch(() => {
+        if (phononJob !== job) return;
+        stopReading();
+        byId('voice-info').textContent = 'No se pudo iniciar la lectura. Prueba otra voz.';
+      });
+    return;
+  }
+  if (!speech) { stopReading(); return; }
+  const active = new SpeechSynthesisUtterance(narration);
+  active.lang = 'es-ES';
+  if (voice) active.voice = voice;
+  active.rate = Number(byId('rate').value);
+  utterance = active;
   active.onend = () => { if (utterance === active) stopReading(); };
   active.onerror = () => {
     if (utterance !== active) return;

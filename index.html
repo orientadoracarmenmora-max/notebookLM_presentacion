@@ -357,7 +357,7 @@ label{display:block;font-weight:650;margin-bottom:.25rem}input,textarea,select{w
   @keyframes point-at-copy{50%{transform:translateX(.32rem)}}
 }
 </style>
-<script src="phonon-lector.js?v=1"></script></head>
+<script src="phonon-lector.js?v=1"></script><style id="phonon-credits-style">.info-access-row{display:inline-flex;align-items:center;gap:.35rem;flex:none;max-width:100%}.info-access-row>.phonon-info-trigger{flex:none;min-width:2.15rem;padding:.3rem;border-radius:50%;aspect-ratio:1}.phonon-info-dialog{max-width:min(34rem,calc(100% - 2rem));max-height:85vh;overflow:auto;color:CanvasText;background:Canvas;border:1px solid currentColor;border-radius:1rem;padding:1.1rem}.phonon-info-dialog::backdrop{background:#0007}</style></head>
 <body>
 <a class="skip" href="#principal">Saltar al contenido</a>
 <header class="bar">
@@ -374,7 +374,7 @@ label{display:block;font-weight:650;margin-bottom:.25rem}input,textarea,select{w
 <p id="voice-info" class="small toolbar-status" role="status"></p>
 </div>
 </details>
-<details class="display-options" name="toolbar-options">
+<div class="info-access-row"><button type="button" class="phonon-info-trigger" aria-label="Información" aria-haspopup="dialog" aria-controls="phonon-info-dialog" id="phonon-info-trigger">ⓘ</button><details class="display-options" name="toolbar-options">
 <summary>Accesibilidad</summary>
 <div class="toolbar-panel">
 <div class="scale-controls" aria-label="Tamaño del texto">
@@ -387,7 +387,7 @@ label{display:block;font-weight:650;margin-bottom:.25rem}input,textarea,select{w
 <button class="primary" id="reset">Presentación original</button>
 <button id="print">PDF</button>
 </div>
-</details>
+</details></div>
 </div>
 
 </header>
@@ -942,5 +942,5 @@ loadVoices();
 speech?.addEventListener('voiceschanged',loadVoices);
 showPage();
 </script>
-</body>
+<dialog class="phonon-info-dialog" id="phonon-info-dialog" aria-label="Información"><section class="phonon-credits" aria-label="Voces y licencias"><h3>Voces y licencias</h3><p><a href="https://huggingface.co/gradium/phonon-40m-es">Phonon 40M Español</a> de Gradium · versión Q8 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a> (uso no comercial).</p><p><a href="https://huggingface.co/gradium/phonon-voices">Catálogo de voces de Gradium</a> · <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>.</p></section><form method="dialog"><button type="submit" autofocus>Cerrar</button></form></dialog><script>document.getElementById("phonon-info-trigger").addEventListener("click",()=>document.getElementById("phonon-info-dialog").showModal());</script></body>
 </html>

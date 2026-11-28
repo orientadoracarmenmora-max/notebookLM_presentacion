@@ -952,12 +952,6 @@ loadVoices();
 speech?.addEventListener('voiceschanged',loadVoices);
 showPage();
 </script>
-<dialog class="phonon-info-dialog" id="phonon-info-dialog" aria-label="Información"><p><a href="#licencias-documento">Voces y licencias</a></p><form method="dialog"><button type="submit" autofocus>Cerrar</button></form></dialog><script>document.getElementById("phonon-info-trigger").addEventListener("click",()=>document.getElementById("phonon-info-dialog").showModal());</script><script>
-document.addEventListener('click', event => {
-  const link = event.target.closest('a[href="#licencias-documento"]');
-  if (link) link.closest('dialog[open]')?.close();
-});
-</script>
-<footer id="licencias-documento" aria-label="Licencias del material"><p>Material didáctico original de Carmen Martínez Mora · <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">CC BY-NC-ND 4.0</a>.</p><section class="phonon-credits" aria-label="Voces y licencias"><h3>Voces y licencias</h3><p><a href="https://huggingface.co/gradium/phonon-40m-es">Phonon 40M Español</a> de Gradium · versión Q8 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a> (uso no comercial).</p><p><a href="https://huggingface.co/gradium/phonon-voices">Catálogo de voces de Gradium</a> · <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>.</p></section></footer>
+<dialog class="phonon-info-dialog" id="phonon-info-dialog" aria-label="Información"><form method="dialog"><button type="submit" autofocus>Cerrar</button></form><section id="licencias-documento" aria-label="Licencias del material"><p>Material didáctico original de Carmen Martínez Mora · <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">CC BY-NC-ND 4.0</a>.</p><section class="phonon-credits" aria-label="Voces y licencias"><h3>Voces y licencias</h3><p><a href="https://huggingface.co/gradium/phonon-40m-es">Phonon 40M Español</a> de Gradium · versión Q8 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a> (uso no comercial).</p><p><a href="https://huggingface.co/gradium/phonon-voices">Catálogo de voces de Gradium</a> · <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>.</p></section></section></dialog><script>document.getElementById("phonon-info-trigger").addEventListener("click",()=>document.getElementById("phonon-info-dialog").showModal());</script>
 </body>
 </html>
